@@ -1,0 +1,11 @@
+{
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "modules": [
+      "expo.modules.kiosk.KioskModule",
+      "expo.modules.kiosk.NativeViewModule"
+    ]
+  }
+}

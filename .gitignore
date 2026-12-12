@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Server data (local runs)
+.data/
+
+# Build output
+build/
+.gradle/
+.cxx/
+local.properties
+*.iml
+*.apk
+
+# Signing keys: never in the repository (keep an offline copy)
+*.jks
+*.keystore
+**/keys/
+signing.properties
+.env
+
+# Private report URLs used by some mini apps (secret tokens)
+miniapps/*/report.ts
+
+.DS_Store
+
+# Old names of the same things (before the code moved to English): never in the repository
+.dati/
+**/chiavi/
+firma.properties

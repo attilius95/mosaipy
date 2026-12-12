@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Any USB device: when it is plugged in, Android asks whether to open Mosaipy (with
+     "always" the permission stays) and the mini app receives the "intent" event. -->
+<resources>
+  <usb-device />
+</resources>

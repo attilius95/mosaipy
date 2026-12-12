@@ -1,0 +1,95 @@
+{
+  "expo": {
+    "name": "Mosaipy",
+    "slug": "mosaipy-tablet-compat",
+    "version": "1.0.0",
+    "orientation": "default",
+    "backgroundColor": "#1b4fd8",
+    "platforms": [
+      "android"
+    ],
+    "android": {
+      "package": "com.mosaipy.tablet",
+      "versionCode": 15,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.DISABLE_KEYGUARD",
+        "android.permission.WRITE_SETTINGS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REORDER_TASKS",
+        "android.permission.EXPAND_STATUS_BAR",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_CAMERA",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.READ_CONTACTS",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.NFC",
+        "android.permission.TRANSMIT_IR",
+        "android.permission.USE_BIOMETRIC"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-foreground.png",
+        "backgroundColor": "#1b4fd8",
+        "monochromeImage": "./assets/android-foreground.png"
+      }
+    },
+    "plugins": [
+      "./plugins/kiosk",
+      "./plugins/signing",
+      "./plugins/certificates",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Mini apps (weather, maps) use the tablet's location."
+        }
+      ]
+    ],
+    "extra": {
+      "server": "https://hub.mosaipy.com"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/android-foreground.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1b4fd8"
+    }
+  }
+}

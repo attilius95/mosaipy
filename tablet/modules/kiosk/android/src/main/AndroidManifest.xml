@@ -1,0 +1,146 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+  <!-- Nothing is required of the hardware: the same APK runs on tablets, phones, televisions
+       and TV sticks (no touchscreen, no camera, no GPS, no Bluetooth). The permissions below
+       would otherwise imply these features as required, and stores would hide the app. -->
+  <uses-feature android:name="android.software.leanback" android:required="false" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-feature android:name="android.hardware.location" android:required="false" />
+  <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+  <uses-feature android:name="android.hardware.location.network" android:required="false" />
+  <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+  <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+  <uses-feature android:name="android.hardware.nfc" android:required="false" />
+  <uses-feature android:name="android.hardware.telephony" android:required="false" />
+  <uses-feature android:name="android.hardware.wifi" android:required="false" />
+  <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+  <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+  <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+  <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+
+  <!-- Self-update: Android's install window (with confirmation), or PackageInstaller
+       silently if the tablet is Device Owner. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <!-- Install results reach Updates.kt only from apps signed with our key (Android < 13). -->
+  <permission android:name="${applicationId}.permission.INSTALL_RESULT" android:protectionLevel="signature" />
+  <uses-permission android:name="${applicationId}.permission.INSTALL_RESULT" />
+
+  <!-- The permissions a mini app may want one day.
+       Declaring them doesn't grant them: "dangerous" ones are requested by the mini app
+       (permissions.request), system ones are granted with adb or as Device Owner. Without the
+       declaration, instead, a new APK would be needed. -->
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <uses-permission android:name="android.permission.CALL_PHONE" />
+  <uses-permission android:name="android.permission.SEND_SMS" />
+  <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+  <uses-permission android:name="android.permission.BODY_SENSORS" />
+  <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+  <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.READ_LOGS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.RECEIVE_SMS" />
+  <uses-permission android:name="android.permission.READ_SMS" />
+  <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+  <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+  <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+  <uses-permission android:name="android.permission.SET_ALARM" />
+  <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+  <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+  <uses-feature android:name="android.hardware.nfc" android:required="false" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.consumerir" android:required="false" />
+  <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+  <!-- From Android 11 an app sees the others only if it declares so: text-to-speech, apps
+       to open, browsers, file viewers. -->
+  <queries>
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    <intent><action android:name="android.speech.RecognitionService" /></intent>
+    <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="http" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="*/*" /></intent>
+  </queries>
+
+  <application>
+    <provider
+      android:name="expo.modules.kiosk.KioskFileProvider"
+      android:authorities="${applicationId}.files"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+    </provider>
+
+    <!-- At boot the screen reopens. From Android 10 a background app may open an activity
+         only with the overlay permission: that's why it is requested. -->
+    <receiver
+      android:name="expo.modules.kiosk.BootReceiver"
+      android:exported="true"
+      android:permission="android.permission.RECEIVE_BOOT_COMPLETED"
+      android:enabled="true">
+      <intent-filter android:priority="999">
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- Needed only if the tablet is made "Device Owner" with adb (see README): then the
+         lock is silent and total. Without it, it does nothing.
+         Android stores the Device Owner by component name: don't rename it once tablets use it. -->
+    <receiver
+      android:name="expo.modules.kiosk.KioskAdmin"
+      android:exported="true"
+      android:permission="android.permission.BIND_DEVICE_ADMIN">
+      <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+      <intent-filter>
+        <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- The generic foreground service (MosaipyService.kt): the mini app picks the types
+         among those declared here. -->
+    <service
+      android:name="expo.modules.kiosk.MosaipyService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback|connectedDevice|location|camera|microphone|mediaProjection" />
+
+    <!-- Generic accessibility and notification services (Forwarding.kt): off until enabled
+         from Android settings; they pass events, keys and notifications to the mini app.
+         Android remembers enabled services by component name: don't rename them once in use. -->
+    <service
+      android:name="expo.modules.kiosk.MosaipyAccessibilityService"
+      android:label="Mosaipy"
+      android:exported="false"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service" />
+    </service>
+    <service
+      android:name="expo.modules.kiosk.MosaipyNotificationListener"
+      android:label="Mosaipy"
+      android:exported="false"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+    </service>
+
+    <!-- On tablets Android 16 would ignore the orientation requested by the app: a kiosk decides it itself. -->
+    <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true" />
+  </application>
+</manifest>

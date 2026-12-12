@@ -1,0 +1,59 @@
+// The kiosk module for Expo SDK 49 (React Native 0.72). The kiosk's Kotlin code
+// is the same as ../../tablet: apk.sh copies it (Certificates.kt too, which is used here).
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'com.mosaipy'
+version = '0.1.0'
+
+buildscript {
+  def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+  if (expoModulesCorePlugin.exists()) {
+    apply from: expoModulesCorePlugin
+    applyKotlinExpoModulesCorePlugin()
+  }
+  ext.safeExtGet = { prop, fallback -> rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback }
+  ext.getKotlinVersion = {
+    if (ext.has("kotlinVersion")) { ext.kotlinVersion() } else { ext.safeExtGet("kotlinVersion", "1.8.10") }
+  }
+  repositories { mavenCentral() }
+  dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${getKotlinVersion()}") }
+}
+
+android {
+  compileSdkVersion safeExtGet("compileSdkVersion", 33)
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_11
+    targetCompatibility JavaVersion.VERSION_11
+  }
+  kotlinOptions { jvmTarget = JavaVersion.VERSION_11.majorVersion }
+  namespace "expo.modules.kiosk"
+  defaultConfig {
+    minSdkVersion safeExtGet("minSdkVersion", 21)
+    targetSdkVersion safeExtGet("targetSdkVersion", 33)
+    versionCode 1
+    versionName '0.1.0'
+  }
+  lintOptions { abortOnError false }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${getKotlinVersion()}"
+  implementation "androidx.core:core-ktx:1.9.0"
+  //noinspection GradleDynamicVersion
+  implementation "com.facebook.react:react-native:+"
+  // Media3 (ExoPlayer) for RTSP cameras: Android's official video library, from
+  // Android 5 up, with H264, H265 and digest authentication. Same version in both APKs.
+  implementation "androidx.media3:media3-exoplayer:1.1.1"
+  implementation "androidx.media3:media3-exoplayer-rtsp:1.1.1"
+  implementation "androidx.media3:media3-ui:1.1.1"
+  implementation "androidx.media3:media3-exoplayer-hls:1.1.1"
+  implementation "androidx.media3:media3-datasource-okhttp:1.1.1"
+  // DASH/SmoothStreaming (without them, Media3 can't open those) and dexmaker, which
+  // writes on the fly the subclasses for the listeners Android defines as abstract classes
+  // (BluetoothGattCallback, ScanCallback, CameraDevice.StateCallback, NetworkCallback...).
+  implementation "androidx.media3:media3-exoplayer-dash:1.1.1"
+  implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.1.1"
+  implementation "com.linkedin.dexmaker:dexmaker:2.28.6"
+}

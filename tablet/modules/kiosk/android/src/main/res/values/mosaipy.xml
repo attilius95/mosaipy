@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="mosaipy_accessibility_description">Mosaipy: lets the screen\'s mini app read events and keys and act on the tablet.</string>
+</resources>

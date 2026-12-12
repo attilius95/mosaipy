@@ -1,0 +1,16 @@
+{
+  "name": "mosaipy-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.12"
+  },
+  "license": "AGPL-3.0-or-later"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "mosaipy-miniapps",
+  "private": true,
+  "description": "The mini apps: one folder each, with an index.tsx. Upload one with: node tools/mosaipy.mjs upload miniapps/<name>",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "license": "MIT"
+}

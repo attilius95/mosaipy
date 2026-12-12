@@ -1,0 +1,13 @@
+node_modules/
+/android/
+.expo/
+# Copied from ../tablet by apk.sh: the code lives there, once.
+/src/
+/assets/
+/plugins/kiosk.js
+/plugins/signing.js
+/modules/kiosk/index.ts
+/modules/kiosk/android/src/main/java/
+/modules/kiosk/android/src/main/AndroidManifest.xml
+/modules/kiosk/android/src/main/res/xml/
+/modules/kiosk/android/src/main/res/values/

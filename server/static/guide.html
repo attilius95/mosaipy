@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide · Mosaipy</title>
+<meta name="description" content="Install Mosaipy on a tablet, pair it, show mini apps, connect your AI, run your own server. With ready-to-paste prompts for AI assistants.">
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root { color-scheme: light; --text: #18181b; --muted: #52525b; --faint: #a1a1aa; --border: #e4e4e7; --soft: #f4f4f5; --link: #1b4fd8; --accent-soft: #eef2fd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  a { color: var(--link); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; }
+  .brand img { width: 26px; height: 26px; border-radius: 6px; }
+  h1 { font-size: 36px; letter-spacing: -0.02em; margin: 32px 0 8px; }
+  .lead { font-size: 18px; color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 24px; letter-spacing: -0.01em; margin: 48px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  h3 { font-size: 18px; margin: 28px 0 6px; }
+  p, li { color: var(--muted); }
+  li { margin: 4px 0; }
+  b, strong { color: var(--text); }
+  code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  pre { position: relative; margin: 12px 0; background: #0f1117; color: #e6e8ee; border-radius: 10px; padding: 40px 16px 16px; overflow-x: auto; }
+  pre code { background: none; padding: 0; color: inherit; white-space: pre-wrap; word-break: break-word; }
+  .prompt { background: var(--accent-soft); color: var(--text); border: 1px solid #d6e0fb; }
+  .prompt code { color: var(--text); }
+  .copy { position: absolute; top: 8px; right: 8px; font: 13px system-ui, sans-serif; border: 1px solid rgba(127,127,127,.4); background: rgba(255,255,255,.9); color: #18181b; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  nav.toc { background: var(--soft); border-radius: 10px; padding: 14px 18px; margin: 8px 0 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { color: var(--text); break-inside: avoid; }
+  .note { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--border); padding: 8px 10px 8px 0; color: var(--muted); }
+  th { color: var(--text); font-weight: 600; }
+  footer { margin-top: 64px; color: var(--faint); font-size: 14px; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Mosaipy</a>
+
+<h1>Guide</h1>
+<p class="lead">How to set up a tablet, put something on it and, if you want, run your own server. If you use an AI assistant, section 6 has prompts you can paste.</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+  <li><a href="#start">Before you start</a></li>
+  <li><a href="#tablet">Install the app on a tablet</a></li>
+  <li><a href="#pair">Pair the tablet</a></li>
+  <li><a href="#show">Choose what it shows</a></li>
+  <li><a href="#ai">Connect an AI assistant</a></li>
+  <li><a href="#prompts">Prompts</a></li>
+  <li><a href="#miniapps">Writing mini apps</a></li>
+  <li><a href="#kiosk">Kiosk mode</a></li>
+  <li><a href="#selfhost">Running your own server</a></li>
+  <li><a href="#help">Troubleshooting</a></li>
+</ol>
+</nav>
+
+<h2 id="start">1. Before you start</h2>
+<p>You need an Android tablet with Android 5.0 or later, and an account on a Mosaipy server. This server is <code>{{base}}</code>. {{hosting}} You can also run your own server, see <a href="#selfhost">section 9</a>.</p>
+<p>There are no passwords. You sign in with your email address and an 8-digit code that is sent to you.</p>
+<p>Once the tablet is set up you can manage it from the web dashboard at <a href="{{base}}/account">{{base}}/account</a>, from the Mosaipy app for iPhone and Android, from the command line, or through an AI assistant.</p>
+
+<h2 id="tablet">2. Install the app on a tablet</h2>
+<ol>
+  <li>On the tablet, open the browser and go to <a href="{{base}}/apk"><code>{{base}}/apk</code></a>. The server picks the right build for the tablet's Android version.</li>
+  <li>Open the downloaded file. Android will ask whether the browser may install apps. Allow it, then tap Install.</li>
+  <li>Start Mosaipy and go through "Prepare the tablet". It asks for the permissions the app needs and sets up autostart, battery optimisation and the Home app. Don't skip it: on many tablets the screen stops after a few hours without these settings.</li>
+</ol>
+<p class="note">The app connects to <code>https://hub.mosaipy.com</code> by default. If you run your own server, open the hidden menu (tap the top-left corner seven times) and enter your server's address before pairing.</p>
+
+<h2 id="pair">3. Pair the tablet</h2>
+<p>The tablet now shows a QR code and a pairing code such as <code>ABCD-EFGH</code>. The code changes every minute. You can pair it from:</p>
+<ul>
+  <li>the Mosaipy app: tap Add and scan the QR code;</li>
+  <li>the dashboard: Add screen, then type the code and a name, for example "Kitchen";</li>
+  <li>an AI assistant connected to Mosaipy: "Pair the screen with code ABCD-EFGH and call it Kitchen";</li>
+  <li>the command line: <code>node tools/mosaipy.mjs pair ABCD-EFGH Kitchen</code>.</li>
+</ul>
+<p>If the request comes from the tablet's own network, for example your phone on the same Wi-Fi, the screen is paired right away. From anywhere else (mobile data, the dashboard on another connection, an AI assistant, the command line on a server) the tablet asks first. Whoever asked sees a three-digit number, and someone next to the tablet has to type it there within two minutes (a wrong number declines). That way a photo of the code is not enough to take a screen.</p>
+<p>On a shared network (a shop's guest Wi-Fi, a hotel) everyone has the same public address. For a tablet in such a place, turn on "Always ask before pairing" in its hidden menu, or set <code>MOSAIPY_PAIRING_CONFIRM=always</code> on your server.</p>
+<p>Pair only codes you read on a tablet you have in front of you. A code someone sends you (a link, a message, a "support" call) may belong to a device that only pretends to be a tablet: whatever mini app you then show on it, passwords and tokens included, goes to whoever runs it.</p>
+
+<h2 id="show">4. Choose what it shows</h2>
+<p>Each screen shows one mini app, a small full-screen React Native component: a clock, the weather, a menu board, a camera feed. A new account has no mini apps yet: add a ready-made one from Studio (studio.mosaipy.com), upload one of the examples, or have an AI assistant write one.</p>
+<p>To upload the clock example from the source code:</p>
+<pre><code>node tools/mosaipy.mjs upload miniapps/clock
+node tools/mosaipy.mjs show kitchen clock</code></pre>
+<p>You can also pick the mini app in the dashboard or in the app. The tablet switches within 30 seconds. When you upload a new version with the same name, every screen showing it is updated.</p>
+
+<h2 id="ai">5. Connect an AI assistant</h2>
+<p>The server has an MCP endpoint. An assistant that supports MCP connectors, such as Claude, can then list your screens, change what they show, send them messages, and write and deploy mini apps.</p>
+<ol>
+  <li>In Claude, go to Settings, Connectors, Add custom connector.</li>
+  <li>Enter <code>{{base}}/mcp</code> and sign in with your email.</li>
+  <li>Try "What do my screens show?"</li>
+</ol>
+<p>If your client can't sign in, create an API key in the dashboard (AI tab) and send it as a Bearer token. Treat it like a password, because it gives full control of your screens.</p>
+<p>If you work in a copy of the source code with a coding assistant (Claude Code, Cursor, Copilot), you don't need the connector. The assistant can read <code>miniapps/mosaipy.d.ts</code> and use the command line. A short summary for AI tools is at <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
+
+<h2 id="prompts">6. Prompts</h2>
+<p>Copy one, replace the words in capitals, and paste it into your assistant.</p>
+
+<h3>In a chat, with the Mosaipy connector</h3>
+<pre class="prompt"><code>Create a Mosaipy mini app called "weather-big" that shows the current weather for CITY with a big temperature, an icon, and the next 6 hours underneath. It must be readable from 3 metres on a 10-inch tablet, dark background. Read the mosaipy://docs/api resource first. Then show it on the screen KITCHEN and tell me if the screen reports an error.</code></pre>
+<pre class="prompt"><code>Make a mini app "menu" for my restaurant: today's lunch menu in large type, three columns (starters, mains, desserts), our colours DARK GREEN and CREAM. I'll send you new dishes every day: keep the dishes in the mini app and update it when I write them here. Show it on ENTRANCE.</code></pre>
+<pre class="prompt"><code>Check all my Mosaipy screens: which are offline, which have low battery, which report errors. For each error, read the mini app's code, fix it, deploy the new version and check again after a minute.</code></pre>
+
+<h3>With a coding assistant, in a copy of the source code</h3>
+<pre class="prompt"><code>This is the Mosaipy repository. Read README.md (section "Mini apps") and miniapps/mosaipy.d.ts (the same file is served at {{base}}/mosaipy.d.ts), and look at miniapps/clock and miniapps/weather as examples.
+Create miniapps/NAME/index.tsx: WHAT IT SHOULD SHOW.
+Rules: one default-exported React component and nothing else exported; import only react, react-native, mosaipy, mosaipy/native, expo-location, expo-battery, expo-device and react-native-webview (plus pure-JS npm libraries); it must run on Android 5 (compiled to ES2016: no TextEncoder, structuredClone, .at(), atob or btoa; use base64 from mosaipy); size the layout from useScreen(); all text inside &lt;Text&gt;; stop timers, listeners and sockets in useEffect cleanups; text in the tablet's language with English as fallback.
+Then upload it with `node tools/mosaipy.mjs upload miniapps/NAME` and show it on screen SCREEN with `node tools/mosaipy.mjs show SCREEN NAME`. MOSAIPY_SERVER is {{base}}.</code></pre>
+
+<h3>Run your own server</h3>
+<pre class="prompt"><code>Install the Mosaipy server on my Linux server (Docker is installed) at https://SCREENS.EXAMPLE.COM.
+Source: {{repotext}}. Build the image from server/Dockerfile and run it with a named volume mounted at /data, MOSAIPY_BASE=https://SCREENS.EXAMPLE.COM and MOSAIPY_BEHIND_PROXY=1, behind a reverse proxy with automatic HTTPS (Caddy if nothing is there yet).
+Emails: MOSAIPY_RESEND_KEY and MOSAIPY_EMAIL_FROM="Mosaipy &lt;screens@EXAMPLE.COM&gt;" (domain verified on Resend).
+Only my accounts: MOSAIPY_SIGNUPS=invite, and put MY@EMAIL in /data/allowed-emails.txt.
+Make it restart on boot, add a daily backup of /data/mosaipy.db made with SQLite's backup API (not a file copy), and check https://SCREENS.EXAMPLE.COM/health at the end.</code></pre>
+
+<h3>Set up a tablet as Device Owner with adb</h3>
+<pre class="prompt"><code>I have an Android tablet connected over USB with adb, factory-reset and with no Google account. Download the Mosaipy APK from {{base}}/apk, install it with adb, then make Mosaipy the Device Owner with:
+adb shell dpm set-device-owner com.mosaipy.tablet/expo.modules.kiosk.KioskAdmin
+Open the app and tell me the pairing code it shows.</code></pre>
+
+<h2 id="miniapps">7. Writing mini apps</h2>
+<p>A mini app is a folder with an <code>index.tsx</code> file that exports one React component:</p>
+<pre><code>import { Text, View } from "react-native";
+import { useNow } from "mosaipy";
+
+export default function Clock() {
+  const now = useNow();
+  return (
+    &lt;View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" }}&gt;
+      &lt;Text style={{ color: "#fff", fontSize: 80 }}&gt;{now.toLocaleTimeString()}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+<p>The <code>mosaipy</code> module is documented in <a href="{{base}}/mosaipy.d.ts"><code>mosaipy.d.ts</code></a>. Besides hooks like <code>useNow</code>, <code>useScreen</code>, <code>useLocation</code> and <code>useBattery</code>, it covers video and IP cameras, sound and text-to-speech, sensors, files, local storage, HTTP, UDP, TCP and WebSocket, and a bridge to most of the Android API.</p>
+<p>A few rules:</p>
+<ul>
+  <li>You can import <code>react</code>, <code>react-native</code>, <code>mosaipy</code>, <code>mosaipy/native</code>, <code>expo-location</code>, <code>expo-battery</code>, <code>expo-device</code> and <code>react-native-webview</code>. Pure-JavaScript npm packages are bundled in.</li>
+  <li>Export only the default component, and keep all text inside <code>&lt;Text&gt;</code>.</li>
+  <li>Clear timers, listeners and sockets in your <code>useEffect</code> cleanup functions.</li>
+  <li>Size things from <code>useScreen()</code> (width and height). A wall screen is read from a few metres away, and dark backgrounds work best.</li>
+</ul>
+<h3>Old tablets</h3>
+<p>The code is compiled to ES2016 and also runs on the JavaScript engine of React Native 0.72, used by the build for Android 5.0 to 7.1.0. That engine has no <code>TextEncoder</code>, <code>structuredClone</code>, <code>Array.prototype.at</code>, <code>atob</code> or <code>btoa</code>; for base64 use <code>base64.encode</code> and <code>base64.decode</code> from <code>mosaipy</code>.</p>
+<p>For text-to-speech, pass a full language tag such as <code>"en-US"</code> or <code>"it-IT"</code>. With a bare <code>"it"</code>, the speech engine on Android 5 crashes.</p>
+<h3>Limits</h3>
+<p>A mini app can have up to 2000 <code>setTimeout</code> and 100 <code>setInterval</code> timers running at once, with a minimum interval of 16 ms; they are stopped for you when the mini app changes. A compiled mini app can be up to 4 MB. An account can hold up to 300 mini apps and 200 MB in all, and up to 50 reports of 256 KB each.</p>
+<h3>Messages and status</h3>
+<p>A mini app can receive messages from the account (from the dashboard, an AI assistant or <code>node tools/mosaipy.mjs message</code>). Messages that arrive before it starts listening are kept, up to the last 20. It can also publish a status of up to 2000 characters, which shows up in the dashboard and is visible to AI assistants.</p>
+<p>If a mini app throws, the screen doesn't go blank: the error appears in the dashboard and the mini app is restarted a minute later.</p>
+
+<h2 id="kiosk">8. Kiosk mode</h2>
+<p>With just the APK installed, Mosaipy is the Home app, stays full screen and comes back after a reboot. The Lock option in the hidden menu uses Android's screen pinning, which a determined user can get out of.</p>
+<p>For a complete lock, make Mosaipy the Device Owner. This has to be done once with adb, on a tablet that has been factory reset and has no Google account (see the last prompt in section 6). The status bar and lock screen are then disabled, and updates install without asking. While the kiosk is locked, the tablet also refuses safe mode, USB debugging (adb), user certificates and USB file transfer: to use adb again, open the hidden menu with the PIN and tap Unlock. To hand the tablet to someone else, do a factory reset.</p>
+<p>The hidden menu opens with seven taps in the top-left corner within three seconds. Set a PIN for it in the dashboard (the PIN button on the screen card). On a paired tablet, the server address can only be changed when a PIN is set.</p>
+
+<h2 id="selfhost">9. Running your own server</h2>
+<p>The server is open source (AGPL-3.0). It runs in a single container and stores its data in SQLite, so there is nothing else to install.</p>
+<pre><code>docker build -t mosaipy server
+docker run -d --restart unless-stopped -p 127.0.0.1:8090:8090 -v mosaipy-data:/data \
+  -e MOSAIPY_BASE=https://screens.example.com -e MOSAIPY_BEHIND_PROXY=1 \
+  -e MOSAIPY_RESEND_KEY=re_... -e MOSAIPY_EMAIL_FROM="Mosaipy &lt;screens@example.com&gt;" \
+  -e MOSAIPY_SIGNUPS=invite mosaipy</code></pre>
+<p>Put it behind a reverse proxy with HTTPS, such as Caddy, Traefik or nginx. MCP connectors only work with a public HTTPS address. Keep the port bound to <code>127.0.0.1</code> as above, so that only the proxy can reach it; <code>MOSAIPY_BEHIND_PROXY=1</code> tells the server to read the client address from the proxy.</p>
+<p>Back up the <code>/data</code> volume. It holds <code>mosaipy.db</code> (accounts, screens, mini apps) and the <code>bundles/</code> folder. Without it, every tablet has to be paired again.</p>
+<p>To have tablets connect to your server out of the box, build the APK with <code>EXPO_PUBLIC_SERVER=https://screens.example.com ./apk.sh</code> and copy it to <code>/data/apk/</code> (<code>tools/publish-apk.sh</code> does this for you). All settings are environment variables and are listed in the README.</p>
+
+<h2 id="help">10. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>What to try</th></tr>
+  <tr><td>The screen shows as offline</td><td>Check the tablet's Wi-Fi and whether the display turned off. Run "Prepare the tablet" again from the hidden menu. Battery optimisation and autostart restrictions are the usual cause, especially on Xiaomi, Huawei and Samsung.</td></tr>
+  <tr><td>"Text strings must be rendered within a &lt;Text&gt;"</td><td>The mini app exports something other than its component, or has text outside a <code>&lt;Text&gt;</code>.</td></tr>
+  <tr><td>A mini app works on new tablets but not on old ones</td><td>It uses a JavaScript feature that the Android 5 engine doesn't have.</td></tr>
+  <tr><td>The sign-in code doesn't arrive</td><td>Look in the spam folder. On your own server, check <code>MOSAIPY_RESEND_KEY</code> and that the sending domain is verified.</td></tr>
+  <tr><td>The server address can't be changed on a tablet</td><td>Set a PIN for that screen in the dashboard, then try again from the hidden menu.</td></tr>
+</table>
+<p>{{contact}}</p>
+
+<footer>Mosaipy · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a><!--repo--> · <a href="{{repo}}">Source code</a><!--/repo--></footer>
+</div>
+<script>
+  // A "Copy" button on every code block.
+  for (const pre of document.querySelectorAll("pre")) {
+    const b = document.createElement("button");
+    b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(pre.querySelector("code").innerText); b.textContent = "Copied"; }
+      catch { b.textContent = "Select and copy"; }
+      setTimeout(() => (b.textContent = "Copy"), 1500);
+    });
+    pre.appendChild(b);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+/android/
+.expo/
+# Signing key and its passwords: never in the repo (keep an offline copy).
+keys/
+*.apk

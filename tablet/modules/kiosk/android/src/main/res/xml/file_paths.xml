@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+  <cache-path name="updates" path="updates/" />
+  <!-- The mini apps' files, to hand to other apps (content://<package>.files/miniapp/...). -->
+  <files-path name="miniapp" path="miniapp/" />
+</paths>

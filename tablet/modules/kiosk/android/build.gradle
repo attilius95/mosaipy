@@ -1,0 +1,35 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.mosaipy'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.kiosk"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  // OkHttpClientProvider: updates are downloaded with React Native's HTTP client.
+  implementation 'com.facebook.react:react-android'
+  implementation 'androidx.core:core-ktx:1.13.1'
+  // Media3 (ExoPlayer) for RTSP cameras: Android's official video library, from
+  // Android 5 up, with H264, H265 and digest authentication. Same version in both APKs.
+  implementation "androidx.media3:media3-exoplayer:1.1.1"
+  implementation "androidx.media3:media3-exoplayer-rtsp:1.1.1"
+  implementation "androidx.media3:media3-ui:1.1.1"
+  // Live HLS and video over HTTP with React Native's client (modern roots).
+  implementation "androidx.media3:media3-exoplayer-hls:1.1.1"
+  implementation "androidx.media3:media3-datasource-okhttp:1.1.1"
+  // DASH/SmoothStreaming (without them, Media3 can't open those) and dexmaker, which
+  // writes on the fly the subclasses for the listeners Android defines as abstract classes
+  // (BluetoothGattCallback, ScanCallback, CameraDevice.StateCallback, NetworkCallback...).
+  implementation "androidx.media3:media3-exoplayer-dash:1.1.1"
+  implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.1.1"
+  implementation "com.linkedin.dexmaker:dexmaker:2.28.6"
+}

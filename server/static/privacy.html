@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Mosaipy</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root { color-scheme: light; --text: #18181b; --muted: #52525b; --border: #e4e4e7; --link: #1b4fd8; }
+  body { margin: 0; background: #fff; color: var(--text); font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  a { color: var(--link); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; }
+  .brand img { width: 26px; height: 26px; border-radius: 6px; }
+  h1 { font-size: 32px; letter-spacing: -0.02em; margin: 32px 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; }
+  p, li { color: var(--muted); }
+  .date { color: #a1a1aa; font-size: 14px; margin: 0 0 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--border); padding: 10px 12px 10px 0; color: var(--muted); }
+  th { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Mosaipy</a>
+<h1>Privacy</h1>
+<p class="date">Last updated: 10 December 2026</p>
+
+<p>This page explains what data the hosted Mosaipy server at <b>hub.mosaipy.com</b> keeps, and why. It also covers the Mosaipy apps for iOS and Android and the tablet app when they are connected to that server. Mosaipy is open source: if you run your own server, your data stays on it and this page does not apply.</p>
+<p>The service is run by {{operator}}. Contact: {{contact}}.</p>
+
+<h2>What we keep</h2>
+<table>
+  <tr><th>Data</th><th>Why</th><th>How long</th></tr>
+  <tr><td>Your email address</td><td>To sign you in with a one-time code. There are no passwords.</td><td>Until you delete the account</td></tr>
+  <tr><td>Sign-in codes, with the network (/56) they were asked from</td><td>Stored only as a hash, to check the code you type.</td><td>10 minutes</td></tr>
+  <tr><td>The networks (/56) you signed in from, with your email</td><td>So that requests from elsewhere can't lock you out of your own account.</td><td>180 days from the last sign-in from that network</td></tr>
+  <tr><td>Sessions: device or browser name, creation and last use</td><td>To keep you signed in and to let you see and revoke your sessions.</td><td>Until they expire or you sign out</td></tr>
+  <tr><td>API keys and AI assistants connected over MCP: the key or token (stored only as a hash), its name, the assistant's registration (name and return address)</td><td>To let your scripts and AI assistants act on your account, and to let you see and revoke them.</td><td>API keys until you revoke them; an assistant's access 1 hour, renewed up to 60 days from the last use; an assistant's registration 30 days after it was last used</td></tr>
+  <tr><td>Command-line keys: public key and name (by default the computer's name)</td><td>To recognise the computers you use with the command line.</td><td>Until you remove the key or delete the account</td></tr>
+  <tr><td>Your screens: name, public key, device kind, brand and model, Android and app version, screen size, battery level, free storage, last contact, the public IPv4 address it last connected from, the PIN you set, errors and status messages from mini apps</td><td>To show your screens in the dashboard, send them what to display, and pair screens on the same network without a confirmation.</td><td>Until you remove the screen or delete the account. A removed screen's record (key, model, last error, address) stays until it has been offline for 30 days, then it is deleted.</td></tr>
+  <tr><td>Mini apps and reports you upload</td><td>To deliver them to your screens.</td><td>Until you delete them or the account</td></tr>
+  <tr><td>Network address (shortened to the network) in rate-limit counters</td><td>To limit abuse: rate limits on codes and failed attempts.</td><td>In memory, at most one day; failed sign-in attempts are kept one day</td></tr>
+</table>
+
+<h2>What we don't do</h2>
+<ul>
+  <li>No advertising, no analytics, no tracking, no third-party cookies.</li>
+  <li>We don't sell or share your data.</li>
+  <li>The only cookies are the sign-in session (after you sign in) and, if you pick one, your language.</li>
+</ul>
+
+<h2>The mobile app</h2>
+<p>The app uses the camera only to read the QR code shown on a tablet. The image is processed on your phone and never uploaded. Your sign-in token is kept in the phone's secure storage.</p>
+
+<h2>Who else handles data</h2>
+<ul>
+  <li><b>Hetzner Online</b> (Germany): hosts the server and its database.</li>
+  <li><b>SiteGround</b>: sends the emails with sign-in codes, from noreply@mosaipy.com. It receives your email address and the code.</li>
+  <li><b>Cloudflare</b>: delivers the public website at mosaipy.com and the DNS.</li>
+  <li><b>Open-Meteo</b> (open-meteo.com): the Weather mini app, if you put it on a screen, asks it for the forecast with the tablet's approximate position (rounded to about 1 km). The request goes from the tablet, not from our server. Other mini apps you add may contact other services: their page in Studio says what they use.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You can see your data in the dashboard and delete your account at any time from <a href="/account">hub.mosaipy.com/account</a> (Account tab). Deleting the account removes your email, sessions, screens, mini apps and reports. You can also write to us to access, correct or delete your data, and you have the right to complain to your data protection authority.</p>
+
+<h2>Changes</h2>
+<p>If this page changes, the date at the top changes too.</p>
+</div>
+</body>
+</html>
