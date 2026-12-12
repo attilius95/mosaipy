@@ -61,6 +61,8 @@
      in a row don't fit next to the tablet, and the third one alone on a second line looks lost. */
   .actions { flex-direction: column; align-items: flex-start; }
   .actions .more { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* Under the examples: where the ready-made mini apps are. */
+  .studio-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 24px 0 0; color: var(--muted, #555); font-size: 15px; }
   .details { display: block; margin-top: 14px; color: var(--faint); font-size: 13px; }
   .old-android { display: block; margin-top: 4px; color: var(--faint); font-size: 13px; max-width: 480px; }
   .device { background: #27272a; border-radius: 22px; padding: 12px; aspect-ratio: 4 / 3; box-shadow: 0 1px 0 var(--border-soft), 0 20px 40px -20px #0006; }
@@ -186,6 +188,7 @@
     <a class="brand" href="/"><img src="/favicon.svg" alt="">Mosaipy</a>
     <nav>
       <a class="hide-sm" href="/guide"><svg class="icon"><use href="#i-book"/></svg>{{t.docs}}</a>
+      <!--studio--><a class="hide-sm" href="{{studio}}/?lang={{lang}}"><svg class="icon"><use href="#i-blocks"/></svg>Studio</a><!--/studio-->
       <!--repo--><a href="{{repo}}"><svg class="icon"><use href="#i-github"/></svg><span class="hide-sm">{{t.github}}</span></a><!--/repo-->
       <a class="btn" href="/account">{{t.signIn}}</a>
     </nav>
@@ -309,6 +312,7 @@
       <div><svg class="icon"><use href="#i-calendar"/></svg><b>{{t.a3t}}</b><span>{{t.a3}}</span></div>
       <div><svg class="icon"><use href="#i-blocks"/></svg><b>{{t.a4t}}</b><span>{{t.a4}}</span></div>
     </div>
+    <!--studio--><p class="studio-link"><span>{{t.studioText}}</span><a class="btn" href="{{studio}}/?lang={{lang}}"><svg class="icon"><use href="#i-blocks"/></svg>{{t.studioBrowse}}</a></p><!--/studio-->
   </section>
 
   <section>
@@ -375,6 +379,7 @@ adb shell dpm set-device-owner com.mosaipy.tablet/expo.modules.kiosk.KioskAdmin<
     <span>Mosaipy · {{t.license}}</span>
     <span class="langs">{{langs}}</span>
     <a href="/guide">{{t.docs}}</a>
+    <!--studio--><a href="{{studio}}/?lang={{lang}}">Studio</a><!--/studio-->
     <!--repo--><a href="{{repo}}">{{t.github}}</a><!--/repo-->
     <a href="/apk">APK {{version}}</a>
     <!--stores--><!--ios--><a href="{{ios}}">App Store</a><!--/ios--><!--android--><a href="{{android}}">Google Play</a><!--/android--><!--/stores-->

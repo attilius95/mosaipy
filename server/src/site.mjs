@@ -137,6 +137,8 @@ export function site(req, res, path) {
     // comes from outside is escaped, that is the version written in apk.json.
     let html = String(readStatic("index.html"));
     html = REPO ? html.replaceAll("{{repo}}", escapeHtml(REPO)) : html.replace(/<!--repo-->[\s\S]*?<!--\/repo-->/g, "");
+    // The library of ready-made mini apps, where this server has one (MOSAIPY_STUDIO_HOST).
+    html = STUDIO_HOST ? html.replaceAll("{{studio}}", escapeHtml(`https://${STUDIO_HOST}`)) : html.replace(/<!--studio-->[\s\S]*?<!--\/studio-->/g, "");
     // The phone app's store buttons, only for the stores this server has a link for.
     for (const [which, url] of [["ios", stores.ios], ["android", stores.android]]) {
       html = url ? html.replaceAll(`{{${which}}}`, escapeHtml(url)) : html.replace(new RegExp(`<!--${which}-->[\\s\\S]*?<!--\\/${which}-->`, "g"), "");

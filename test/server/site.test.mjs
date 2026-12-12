@@ -75,3 +75,21 @@ test("robots.txt lets everyone read the site", async () => {
   assert.equal(r.status, 200);
   assert.match(r.text, /^User-agent: \*\nAllow: \/\n$/);
 });
+
+test("the home page links to Studio only where this server has one", async () => {
+  const { startServer } = await import("./helpers.mjs");
+  const without = await startServer();
+  const withStudio = await startServer({ env: { MOSAIPY_STUDIO_HOST: "studio.test" } });
+  try {
+    const a = await (await fetch(`${without.base}/?lang=it`)).text();
+    assert.equal(a.includes("{{studio}}"), false);
+    assert.equal(/studio/i.test(a.replace(/<style[\s\S]*?<\/style>/g, "")), false, "no trace of Studio in the page");
+    const b = await (await fetch(`${withStudio.base}/?lang=it`)).text();
+    assert.equal(b.includes("{{"), false, "every placeholder is filled");
+    assert.equal((b.match(/href="https:\/\/studio\.test\/\?lang=it"/g) || []).length, 3, "menu, mini apps section, footer");
+    assert.match(b, /Sfoglia le mini app già pronte/);
+  } finally {
+    await without.stop();
+    await withStudio.stop();
+  }
+});
