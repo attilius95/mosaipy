@@ -33,6 +33,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, chmod
 import { homedir, hostname } from "node:os";
 import { join, resolve, basename, dirname, sep } from "node:path";
 import { isIP } from "node:net";
+import { pathToFileURL } from "node:url";
 
 const SERVER = (process.env.MOSAIPY_SERVER || "http://localhost:8090").replace(/\/$/, "");
 // Plain http is fine on this computer or the local network; anywhere else, whoever sits on
@@ -128,7 +129,7 @@ async function loadEsbuild() {
   // The mini-apps workspace has esbuild; the server has the same version as a fallback.
   for (const dir of ["../miniapps", "../server"]) {
     const path = resolve(import.meta.dirname, dir, "node_modules/esbuild/lib/main.js");
-    if (existsSync(path)) return import(path);
+    if (existsSync(path)) return import(pathToFileURL(path).href);
   }
   throw new Error("esbuild not found: run npm install in miniapps/");
 }
@@ -441,7 +442,7 @@ try {
     }
     default:
       if (command && command !== "help") console.error(`unknown command "${command}"\n`);
-      out(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(4, 22).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n\nServer: MOSAIPY_SERVER (default http://localhost:8090)");
+      out(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(4, 23).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n\nServer: MOSAIPY_SERVER (default http://localhost:8090)");
       if (command && command !== "help") process.exit(1);
   }
 } catch (e) {

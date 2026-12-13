@@ -3,6 +3,7 @@
 // read from its log). Never pointed at a real server: the tests open accounts, send codes
 // and hit the rate limits.
 
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { request as httpRequest } from "node:http";
@@ -11,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes, generateKeyPairSync, createPrivateKey, createPublicKey, sign } from "node:crypto";
 
-const SERVER = new URL("../../server/src/server.mjs", import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL("../../server/src/server.mjs", import.meta.url));
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**

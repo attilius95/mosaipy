@@ -2,6 +2,7 @@
 // that presents a protected tablet's key as a new screen must not get an "off" signed for it.
 // Run against a made-up server that answers what the test tells it to.
 
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -10,7 +11,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const CLI = new URL("../../tools/mosaipy.mjs", import.meta.url).pathname;
+const CLI = fileURLToPath(new URL("../../tools/mosaipy.mjs", import.meta.url));
 
 async function fakeServer() {
   const state = { screens: [], commands: [] };

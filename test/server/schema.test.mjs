@@ -1,6 +1,7 @@
 // The database: a new installation gets the current schema; restarting changes nothing;
 // a database this server did not create is refused instead of being touched.
 
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
@@ -10,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { startServer } from "./helpers.mjs";
 
-const SERVER = new URL("../../server/src/server.mjs", import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL("../../server/src/server.mjs", import.meta.url));
 const tables = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map((r) => r.name);
 
 test("a new installation gets mosaipy.db, bundles/ and the current schema version", async () => {
