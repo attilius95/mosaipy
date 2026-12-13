@@ -41,3 +41,13 @@ test("deep JSX and long operator chains are refused before esbuild", async () =>
   await assert.rejects(compileMiniapp("export default " + "a => ".repeat(400) + "0;", "a6"), /nested too deeply/);
   await assert.rejects(compileMiniapp("export default ()=>" + "a ? ".repeat(400) + "0" + " : 0".repeat(400) + ";", "a7"), /nested too deeply/);
 });
+
+test("the compile worker does not get the server's settings and secrets", async () => {
+  const { workerEnv } = await import("../../server/src/compile.mjs");
+  const env = workerEnv({
+    PATH: "/usr/bin", HOME: "/home/node", TMPDIR: "/tmp",
+    MOSAIPY_SMTP_PASS: "x", MOSAIPY_BASE: "https://hub", SITOWEB_RESEND_API_KEY: "x", RESEND_KEY: "x",
+    SOME_SECRET: "x", GITHUB_TOKEN: "x", DB_PASSWORD: "x",
+  });
+  assert.deepEqual(Object.keys(env).sort(), ["HOME", "PATH", "TMPDIR"]);
+});

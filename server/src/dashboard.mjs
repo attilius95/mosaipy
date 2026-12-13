@@ -18,7 +18,7 @@ import { STUDIO_HOST } from "./studio.mjs";
 import { db, now } from "./db.mjs";
 import {
   normalizeEmail, sendCode, verifyCode, accountForEmail, newSession, sessionFromToken, revokeSession, listSessions, tooManyFailures, hasFailed, knownNetwork, failureKey,
-  SIGN_IN, LINK, isReview, deviceName,
+  SIGN_IN, LINK, isReview, deviceName, LIFETIMES,
   mailboxTaken,
 } from "./auth.mjs";
 import { accountRoutes, listKeys, revokeKey, isOldestKey } from "./account.mjs";
@@ -657,11 +657,17 @@ const fromDashboard = (req) => req.headers["x-requested-with"] === "mosaipy";
  * The session of whoever calls /api or /oauth/approve. The cookie counts only with the
  * dashboard header; Bearer for the app and API keys. Never MCP tokens: those only open /mcp.
  */
-export function requestSession(req, webOnly = false) {
+export function requestSession(req, webOnly = false, res = null) {
   const auth = String(req.headers.authorization || "");
   if (auth.startsWith("Bearer ") && !webOnly) return sessionFromToken(auth.slice(7).trim(), ["app", "api"]);
   const c = readCookie(req);
-  if (c && fromDashboard(req)) return sessionFromToken(c, ["web"]);
+  if (c && fromDashboard(req)) {
+    const s = sessionFromToken(c, ["web"]);
+    // The session slides with use, and so must the cookie, or the browser drops it after
+    // 30 days even for someone who signs in every day. Once a day is enough.
+    if (s && res && now() - s.last_used > 86400 && !res.headersSent) res.setHeader("set-cookie", cookie(req, c, LIFETIMES.web));
+    return s;
+  }
   return null;
 }
 

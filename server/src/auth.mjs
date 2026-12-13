@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, now, newId, DATA_DIR } from "./db.mjs";
 import { env } from "./env.mjs";
-import { network, wideNetwork, overLimit } from "./util.mjs";
+import { network, wideNetwork, overLimit, isPrivateAddress } from "./util.mjs";
 import { sendSmtp, addressOf } from "./smtp.mjs";
 import { giveStarters } from "./starters.mjs";
 
@@ -90,6 +90,15 @@ export const isReview = (email) => !!REVIEW && String(email).toLowerCase() === R
 // addresses from many networks can't turn the server into a mail cannon, nor burn the
 // mailbox's sending reputation. MOSAIPY_EMAILS_PER_HOUR (default 120).
 const EMAILS_PER_HOUR = Math.max(1, Number(env("MOSAIPY_EMAILS_PER_HOUR", "120")) || 120);
+// No single network fills the hourly cap: each IPv4 /24 or IPv6 /48 gets a twentieth of it
+// (at least 2). Without this, about six addresses asking codes for made-up emails kept every
+// new person out for an hour; now it takes twenty different networks.
+const EMAILS_PER_NETWORK = Math.max(2, Math.ceil(EMAILS_PER_HOUR / 20));
+export function emailNetwork(ip) {
+  const s = network(ip, 48);
+  const v4 = /^(\d+\.\d+\.\d+)\.\d+$/.exec(s);
+  return v4 ? `${v4[1]}.0/24` : s;
+}
 
 export async function sendCode(email, purpose, lang, account = null, ip = "", { trusted = false } = {}) {
   const review = isReview(email) && purpose === SIGN_IN;
@@ -100,6 +109,12 @@ export async function sendCode(email, purpose, lang, account = null, ip = "", { 
   // Not "account" alone: a free key with no email adding one is anybody, and strangers with
   // many keys could otherwise fill this allowance too.
   const known = trusted || (!!db.prepare("SELECT 1 FROM accounts WHERE email = ?").get(email) && knownNetwork(email, ip));
+  const perNetwork = known ? EMAILS_PER_NETWORK * 2 : EMAILS_PER_NETWORK;
+  // Not for local and private addresses: an office on one LAN signs its people up together,
+  // and the abuse this stops comes from the internet.
+  if (!review && ip && !isPrivateAddress(ip) && overLimit(`emails-net:${known ? "known" : "new"}:${emailNetwork(ip)}`, perNetwork, 3600)) {
+    throw Object.assign(new Error("too many sign-in emails from this network, try again in a while"), { status: 429 });
+  }
   if (!review && known && overLimit("emails-known", EMAILS_PER_HOUR * 2, 3600)) {
     console.error("[mosaipy] email cap for known accounts reached this hour");
     throw Object.assign(new Error("too many sign-in emails on this server right now, try again in a while"), { status: 429 });

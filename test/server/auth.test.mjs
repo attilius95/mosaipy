@@ -62,6 +62,26 @@ test("web sign-in: HttpOnly cookie, useless without the dashboard header", async
   assert.ok(me.data.sessions.every((s) => "lastUsed" in s && "type" in s && "created" in s));
 });
 
+test("the dashboard cookie is renewed with use, at most once a day", async () => {
+  const r = await signIn(`slide-${randomBytes(3).toString("hex")}@example.com`, "web");
+  const c = r.headers.get("set-cookie").split(";")[0];
+  const h = { cookie: c, "x-requested-with": "mosaipy" };
+  // Used a minute ago: no new cookie on every call.
+  const fresh = await request("GET", "/api/me", { headers: h });
+  assert.equal(fresh.status, 200);
+  assert.equal(fresh.headers.get("set-cookie"), null);
+  // Last used two days ago: the browser gets the same cookie again, for 30 more days.
+  const db = new DatabaseSync(server.dbFile());
+  db.prepare("UPDATE sessions SET last_used = last_used - 2 * 86400 WHERE type = 'web'").run();
+  db.close();
+  const old = await request("GET", "/api/me", { headers: h });
+  assert.equal(old.status, 200);
+  const sc = old.headers.get("set-cookie");
+  assert.equal(sc && sc.split(";")[0], c);
+  assert.match(sc, /Max-Age=2592000/);
+  assert.match(sc, /HttpOnly/);
+});
+
 test("production cookie name is __Host-mps, Secure", async () => {
   // Any non-local Host header gets the hardened cookie.
   await request("POST", "/auth/code", { body: { email } });

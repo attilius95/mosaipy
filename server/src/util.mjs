@@ -4,6 +4,7 @@
 import { db, now } from "./db.mjs";
 import { env } from "./env.mjs";
 import { lookup } from "node:dns";
+import { isIP } from "node:net";
 
 export const MAX_SMALL_BODY = 300 * 1024; // everything except mini-app bundles
 
@@ -113,7 +114,48 @@ export function clientIp(req) {
   // The header is believed only when the connection itself comes from a proxy on this
   // machine or a private network (Docker, a LAN reverse proxy). Reached directly from the
   // internet, the server ignores it: otherwise anyone could pick their own address.
-  return xff.length && env("MOSAIPY_BEHIND_PROXY") === "1" && fromProxy(direct) ? xff[xff.length - 1] : direct;
+  const ip = xff.length && env("MOSAIPY_BEHIND_PROXY") === "1" && fromProxy(direct) ? xff[xff.length - 1] : direct;
+  // Behind Cloudflare the address above is a Cloudflare edge: every caller would share it.
+  // With MOSAIPY_CLOUDFLARE=1, and only when the connection really comes from Cloudflare's
+  // published ranges, the caller is CF-Connecting-IP. A client reaching the origin directly
+  // can send that header too, but its own address is then not Cloudflare's, so it is ignored.
+  if (env("MOSAIPY_CLOUDFLARE") === "1" && isCloudflare(ip)) {
+    const cf = String(req.headers["cf-connecting-ip"] || "").trim();
+    if (isIP(cf)) return cf;
+  }
+  return ip;
+}
+
+// https://www.cloudflare.com/ips-v4 and /ips-v6 (checked 2026-12-13).
+const CLOUDFLARE = [
+  "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18",
+  "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+  "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+  "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
+].map((c) => { const [a, bits] = c.split("/"); return { bytes: ipBytes(a), bits: Number(bits) }; });
+
+/** An address as bytes (4 for IPv4, 16 for IPv6), or null. */
+function ipBytes(ip) {
+  const s = bare(ip).split("%")[0];
+  if (isIP(s) === 4) return s.split(".").map(Number);
+  if (isIP(s) !== 6) return null;
+  const [head, tail] = s.split("::");
+  const a = head ? head.split(":") : [], b = tail ? tail.split(":") : [];
+  const groups = tail !== undefined ? [...a, ...Array(8 - a.length - b.length).fill("0"), ...b] : a;
+  return groups.flatMap((g) => { const n = parseInt(g || "0", 16); return [n >> 8, n & 255]; });
+}
+
+export function isCloudflare(ip) {
+  const x = ipBytes(ip);
+  if (!x) return false;
+  return CLOUDFLARE.some(({ bytes, bits }) => {
+    if (!bytes || bytes.length !== x.length) return false;
+    for (let i = 0; i < bits; i += 8) {
+      const keep = Math.min(8, bits - i), mask = (0xff << (8 - keep)) & 0xff;
+      if ((x[i / 8] & mask) !== (bytes[i / 8] & mask)) return false;
+    }
+    return true;
+  });
 }
 
 /** Loopback, RFC 1918, link-local or IPv6 unique-local: where a reverse proxy would sit. */

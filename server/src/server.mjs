@@ -158,7 +158,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && path === "/oauth/token") return await token(req, res, await readBody(req));
     if (req.method === "POST" && path === "/oauth/approve") {
       const body = await readBody(req);
-      const s = requestSession(req, true);
+      const s = requestSession(req, true, res);
       if (!s) return sendError(res, 401, "sign in first");
       // Giving an AI access creates a lasting credential: a recent sign-in is required.
       if (!isRecent(s)) return json(res, 403, REAUTH_ERROR);
@@ -184,7 +184,7 @@ const server = createServer(async (req, res) => {
       return sendError(res, 404, "not found");
     }
     if (path === "/api" || path.startsWith("/api/")) {
-      const s = requestSession(req);
+      const s = requestSession(req, false, res);
       if (!s) return sendError(res, 401, "not signed in");
       const body = await readBody(req, req.method === "POST" && path === "/api/miniapps" ? MAX_BODY : MAX_SMALL_BODY);
       if (overLimit(`api:${s.account_id}`, 600, 60)) return sendError(res, 429, "too many requests");

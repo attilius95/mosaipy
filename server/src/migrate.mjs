@@ -3,7 +3,10 @@
 //   0  a new, empty file
 //   1  the first schema
 //   2  miniapps.starter
-//   3  the current schema: miniapps.sig, miniapps.signer
+//   3  miniapps.sig, miniapps.signer
+//   4  miniapps.studio
+//   5  screens.pairing_id, screens.unpaired_id
+//   6  the current schema: indexes for the lookups by account, mini app and old pairing code
 //
 // The schema is applied at startup in one transaction: if anything fails, nothing changes
 // and the server does not start. Future migrations go in STEPS below, one step per
@@ -12,7 +15,7 @@
 import { chmodSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS accounts (
@@ -177,6 +180,16 @@ const SCHEMA = `
     family     TEXT
   );
   CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
+
+  -- Lookups by account and mini app (lists, counts, and the foreign keys when an account or
+  -- a mini app is deleted), and the pairing code a screen showed a minute ago.
+  CREATE INDEX IF NOT EXISTS screens_account ON screens(account_id);
+  CREATE INDEX IF NOT EXISTS screens_miniapp ON screens(miniapp_id);
+  CREATE INDEX IF NOT EXISTS screens_pending_account ON screens(pending_account);
+  CREATE INDEX IF NOT EXISTS screens_prev_code ON screens(prev_code);
+  CREATE INDEX IF NOT EXISTS miniapps_account ON miniapps(account_id);
+  CREATE INDEX IF NOT EXISTS reports_account ON reports(account_id);
+  CREATE INDEX IF NOT EXISTS account_keys_account ON account_keys(account_id);
   CREATE INDEX IF NOT EXISTS sessions_family ON sessions(family);
 
   -- OAuth 2.1 for MCP clients (see oauth.mjs): self-registered clients and codes.

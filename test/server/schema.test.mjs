@@ -19,7 +19,18 @@ test("a new installation gets mosaipy.db, bundles/ and the current schema versio
   try {
     assert.match(fresh.dbFile(), /mosaipy\.db$/);
     const db = new DatabaseSync(fresh.dbFile(), { readOnly: true });
-    assert.equal(db.prepare("PRAGMA user_version").get().user_version, 5);
+    assert.equal(db.prepare("PRAGMA user_version").get().user_version, 6);
+    // The lookups by account, mini app and old pairing code use an index, not a full scan.
+    const plan = (sql) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail).join(" | ");
+    for (const sql of [
+      "SELECT * FROM screens WHERE account_id = 'a'",
+      "SELECT COUNT(*) FROM screens WHERE miniapp_id = 'm'",
+      "SELECT * FROM screens WHERE prev_code = 'ABCDEFGH'",
+      "SELECT * FROM screens WHERE pending_account = 'a'",
+      "SELECT * FROM miniapps WHERE account_id = 'a'",
+      "SELECT * FROM reports WHERE account_id = 'a'",
+      "SELECT * FROM account_keys WHERE account_id = 'a'",
+    ]) assert.match(plan(sql), /USING (COVERING )?INDEX/, sql);
     // Freed space goes back to the disk (see db.mjs).
     assert.equal(db.prepare("PRAGMA auto_vacuum").get().auto_vacuum, 2);
     for (const t of ["accounts", "screens", "miniapps", "sessions", "oauth_clients"]) assert.ok(tables(db).includes(t), t);

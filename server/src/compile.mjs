@@ -10,6 +10,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fork } from "node:child_process";
 
 // Keep identical to EXTERNALS in tools/mosaipy.mjs: it is the contract with the APK.
+
+// The worker runs code that comes from accounts (esbuild plugins are not allowed, but it is
+// still the least trusted process): it gets the environment without the server's settings
+// and secrets (SMTP password, API keys).
+export function workerEnv(env = process.env) {
+  const out = {};
+  for (const [k, v] of Object.entries(env)) if (!/^MOSAIPY_|SECRET|PASS|TOKEN|KEY|RESEND|SMTP/i.test(k)) out[k] = v;
+  return out;
+}
 export const EXTERNALS = [
   "react", "react/jsx-runtime", "react-native",
   "mosaipy", "mosaipy/native", "expo-location", "expo-battery", "expo-device", "react-native-webview",
@@ -88,7 +97,7 @@ function inChildProcess(source) {
       execArgv: ["--max-old-space-size=256"],
       // esbuild is a separate (Go) program: Node's limit doesn't reach it. A soft cap for its
       // heap; the hard one is the container's memory limit.
-      env: { ...process.env, GOMEMLIMIT: "384MiB" },
+      env: { ...workerEnv(), GOMEMLIMIT: "384MiB" },
     });
     let done = false;
     const finish = (f) => { if (!done) { done = true; clearTimeout(timer); clearInterval(watch); killTree(child.pid); try { child.kill("SIGKILL"); } catch {} f(); } };

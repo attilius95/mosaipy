@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPrivateAddress, network, clientIp } from "../../server/src/util.mjs";
+import { isPrivateAddress, network, clientIp, isCloudflare } from "../../server/src/util.mjs";
 import { startServer, client, codeFromLog } from "./helpers.mjs";
 
 test("only a proxy on a private or loopback address may set X-Forwarded-For", () => {
@@ -146,5 +146,48 @@ test("one IPv6 /48 can't use up an email's daily failures on its own", async () 
     assert.equal(r.status, 200, r.text);
   } finally {
     await s.stop();
+  }
+});
+
+test("a few addresses asking codes for made-up emails can't lock new people out", async () => {
+  const s = await startServer({ env: { MOSAIPY_BEHIND_PROXY: "1", MOSAIPY_EMAILS_PER_HOUR: "40" } });
+  try {
+    const req = client(s.base);
+    // Six addresses on six networks, each asking as many codes as its own limits allow.
+    for (let n = 0; n < 6; n++) {
+      for (let i = 0; i < 20; i++) {
+        await req("POST", "/auth/code", { body: { email: `fake${n}-${i}@example.com` }, headers: { "x-forwarded-for": `198.18.${20 + n}.1` } });
+      }
+    }
+    // Someone new, from another network, still gets a code.
+    const r = await req("POST", "/auth/code", { body: { email: "newcomer@example.com" }, headers: { "x-forwarded-for": "198.18.99.1" } });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    await codeFromLog(s, "newcomer@example.com");
+    // The same network, after its share, waits; a LAN address is not counted per network.
+    const more = await req("POST", "/auth/code", { body: { email: "fake-more@example.com" }, headers: { "x-forwarded-for": "198.18.20.77" } });
+    assert.equal(more.status, 429);
+  } finally {
+    await s.stop();
+  }
+});
+
+test("behind Cloudflare the caller is CF-Connecting-IP, only on connections from Cloudflare", () => {
+  for (const ip of ["104.16.1.1", "162.159.0.1", "2606:4700::1", "2a06:98c7::1"]) assert.ok(isCloudflare(ip), ip);
+  for (const ip of ["8.8.8.8", "2a06:98c8::1", "10.0.0.1", ""]) assert.ok(!isCloudflare(ip), ip);
+  const saved = { proxy: process.env.MOSAIPY_BEHIND_PROXY, cf: process.env.MOSAIPY_CLOUDFLARE };
+  process.env.MOSAIPY_BEHIND_PROXY = "1";
+  try {
+    // Traefik on a private address adds the edge that connected to it, last.
+    const req = (edge, cf) => ({ headers: { "x-forwarded-for": `9.9.9.9, ${edge}`, "cf-connecting-ip": cf }, socket: { remoteAddress: "172.18.0.2" } });
+    delete process.env.MOSAIPY_CLOUDFLARE;
+    assert.equal(clientIp(req("104.16.1.1", "203.0.113.5")), "104.16.1.1", "off unless MOSAIPY_CLOUDFLARE=1");
+    process.env.MOSAIPY_CLOUDFLARE = "1";
+    assert.equal(clientIp(req("104.16.1.1", "203.0.113.5")), "203.0.113.5");
+    assert.equal(clientIp(req("2606:4700::1", "2001:db8::7")), "2001:db8::7");
+    // Straight to the origin, the header is someone's claim: ignored.
+    assert.equal(clientIp(req("198.51.100.9", "203.0.113.5")), "198.51.100.9");
+    assert.equal(clientIp(req("104.16.1.1", "not an address")), "104.16.1.1");
+  } finally {
+    for (const [k, v] of [["MOSAIPY_BEHIND_PROXY", saved.proxy], ["MOSAIPY_CLOUDFLARE", saved.cf]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
 });
