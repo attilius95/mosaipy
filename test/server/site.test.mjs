@@ -93,3 +93,35 @@ test("the home page links to Studio only where this server has one", async () =>
     await withStudio.stop();
   }
 });
+
+test("the home page says at the top that there is a phone app, where this server has store links", async () => {
+  const home = (await request("GET", "/?lang=it")).text;
+  assert.equal(home.includes("{{"), false, "every placeholder is filled");
+  const top = home.slice(home.indexOf('<div class="hero">'), home.indexOf('<div class="device"'));
+  assert.match(top, /1\. Sul tablet/);
+  assert.match(top, /2\. Sul telefono/);
+  assert.match(top, /href="https:\/\/apps\.apple\.com\/app\/id1"/);
+  assert.match(top, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=x"/);
+  assert.match(home, /href="#phone-app"/);
+  // A server without store links doesn't number the steps or talk about the phone.
+  const { startServer } = await import("./helpers.mjs");
+  const bare = await startServer();
+  try {
+    const page = await (await fetch(`${bare.base}/?lang=it`)).text();
+    assert.equal(page.includes("{{"), false);
+    assert.doesNotMatch(page.slice(page.indexOf('<div class="hero">'), page.indexOf('<div class="device"')), /Sul telefono|Sul tablet/);
+    assert.doesNotMatch(page, /#phone-app/);
+  } finally {
+    await bare.stop();
+  }
+});
+
+test("the photos of the use cases are served", async () => {
+  const home = (await request("GET", "/?lang=en")).text;
+  for (const name of ["cameras", "countdown", "album"]) {
+    assert.ok(home.includes(`src="/cases/${name}.jpg"`), name);
+    const r = await fetch(`${server.base}/cases/${name}.jpg`);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("content-type"), "image/jpeg");
+  }
+});
