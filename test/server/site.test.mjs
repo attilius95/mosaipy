@@ -118,7 +118,7 @@ test("the home page says at the top that there is a phone app, where this server
 
 test("the photos of the use cases are served", async () => {
   const home = (await request("GET", "/?lang=en")).text;
-  for (const name of ["cameras", "countdown", "album"]) {
+  for (const name of ["home-cameras", "countdown", "album"]) {
     assert.ok(home.includes(`src="/cases/${name}.jpg"`), name);
     const r = await fetch(`${server.base}/cases/${name}.jpg`);
     assert.equal(r.status, 200);

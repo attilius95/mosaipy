@@ -46,7 +46,7 @@ const FILES = {
   "/icon-192.png": "image/png",
   "/apple-touch-icon.png": "image/png",
   // The photos of mini apps in use, on the home page.
-  "/cases/cameras.jpg": "image/jpeg",
+  "/cases/home-cameras.jpg": "image/jpeg",
   "/cases/countdown.jpg": "image/jpeg",
   "/cases/album.jpg": "image/jpeg",
   // Inter (SIL Open Font License, fonts/OFL.txt), served from here: no request to a third
