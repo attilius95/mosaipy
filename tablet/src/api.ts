@@ -163,43 +163,104 @@ async function readLocal(hash: string): Promise<string | null> {
   } catch {}
   try { return await AsyncStorage.getItem(`${KEY_BUNDLE_PREFIX}${hash}`); } catch { return null; }
 }
-async function saveLocal(hash: string, code: string) {
-  if (!Kiosk.writeFile) throw new Error("no file storage");
-  await Kiosk.writeFile(bundleFile(hash), code, false, false);
-  // Only the current one is kept: the others (and old AsyncStorage copies) go.
+let cacheTail = Promise.resolve();
+
+function inCache<T>(work: () => Promise<T>): Promise<T> {
+  const result = cacheTail.then(work);
+  cacheTail = result.then(() => {}, () => {});
+  return result;
+}
+
+// After halt(), the JS wipe must wait for native writes already in flight.
+export const drainBundleCache = () => cacheTail;
+
+export function clearLastBundle(active: () => boolean) {
+  return inCache(async () => {
+    if (!halted && active()) await AsyncStorage.removeItem(KEY_LAST_BUNDLE);
+  });
+}
+
+async function prune(hash: string) {
   try {
-    for (const f of Kiosk.listFiles ? Kiosk.listFiles(BUNDLE_DIR) : []) if (!f.name.endsWith(`${hash}.js`)) Kiosk.removeFile?.(f.name);
+    for (const f of Kiosk.listFiles ? Kiosk.listFiles(BUNDLE_DIR) : []) {
+      if (!f.name.endsWith(`${hash}.js`)) Kiosk.removeFile?.(f.name);
+    }
   } catch {}
-  const old = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(KEY_BUNDLE_PREFIX));
-  if (old.length) await AsyncStorage.multiRemove(old);
+
+  const old = (await AsyncStorage.getAllKeys()).filter((k) =>
+    k.startsWith(KEY_BUNDLE_PREFIX)
+  );
+  if (!halted && old.length) await AsyncStorage.multiRemove(old);
+}
+
+// Called only inside inCache. A cache hit may live solely in AsyncStorage.
+async function remember(hash: string, active: () => boolean, download?: string) {
+  if (halted || !active()) throw HALTED();
+
+  try {
+    if (download !== undefined) {
+      if (
+        !Kiosk.writeFile ||
+        !(await Kiosk.writeFile(bundleFile(hash), download, false, false))
+      ) {
+        throw new Error("bundle write failed");
+      }
+
+      if (halted || !active()) throw HALTED();
+    }
+
+    // Publish the new pointer before removing the previous offline copy.
+    await AsyncStorage.setItem(KEY_LAST_BUNDLE, hash);
+
+    if (halted || !active()) throw HALTED();
+
+    storageWarning = null;
+
+    // Cleanup is best effort. A failure here must not invalidate the new copy.
+    if (download !== undefined) await prune(hash).catch(() => {});
+  } catch (e: any) {
+    if (halted || !active()) throw HALTED();
+
+    storageWarning = `storage: the mini app could not be saved on the tablet (${String(e?.message || e).slice(0, 80)})`;
+  }
+
+  if (halted || !active()) throw HALTED();
 }
 
 /** The mini app's code, with a local copy: a screen without network shows the last one. */
-export async function bundle(id: string, hash: string): Promise<string> {
+export async function bundle(
+  id: string,
+  hash: string,
+  active: () => boolean = () => true,
+): Promise<string> {
   if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error("invalid mini app hash");
-  const local = await readLocal(hash);
-  if (local && (await matches(local, hash))) {
-    // A mini app already on the tablet: an old storage warning no longer applies. It is the
-    // one to show after an offline restart again (it may have been removed and reassigned).
-    storageWarning = null;
-    await AsyncStorage.setItem(KEY_LAST_BUNDLE, hash).catch(() => {});
-    return local;
+
+  // Keep the local read, verification and pointer update together.
+  const local = await inCache(async () => {
+    if (halted || !active()) throw HALTED();
+
+    const code = await readLocal(hash);
+    if (!code || !(await matches(code, hash))) return null;
+
+    await remember(hash, active);
+    return code;
+  });
+
+  if (halted || !active()) throw HALTED();
+  if (local !== null) return local;
+
+  // Network operations stay outside the storage queue.
+  const code = await (
+    await call("GET", `/screen/bundle/${hash}`, undefined, id)
+  ).text();
+
+  // Only the code the account assigned runs.
+  if (!(await matches(code, hash))) {
+    throw new Error("the mini app downloaded does not match its hash");
   }
-  const code = await (await call("GET", `/screen/bundle/${hash}`, undefined, id)).text();
-  // Only the code the account assigned runs: anything else (a broken download, someone in
-  // between on the network) is refused before it is saved or run.
-  if (!(await matches(code, hash))) throw new Error("the mini app downloaded does not match its hash");
-  if (halted) throw HALTED();
-  // Save the new one first, then drop the old one: with a full disk at least the one that
-  // was there stays. If saving fails, the mini app is shown anyway (from memory) and the
-  // account finds out with the heartbeat.
-  try {
-    await saveLocal(hash, code);
-    await AsyncStorage.setItem(KEY_LAST_BUNDLE, hash);
-    storageWarning = null;
-  } catch (e: any) {
-    storageWarning = `storage: the mini app could not be saved on the tablet (${String(e?.message || e).slice(0, 80)})`;
-  }
+
+  await inCache(() => remember(hash, active, code));
+
   return code;
 }
 let storageWarning: string | null = null;
