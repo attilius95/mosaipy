@@ -18,7 +18,7 @@ import { WifiPanel } from "./wifi";
 import { Pressable, onRemoteKey } from "./focus";
 import { mayRun, pinned, signedOnlyCommand, unpinHere } from "./publisher";
 import * as SecureStore from "expo-secure-store";
-import {
+import { clearLastBundle, drainBundleCache,
   DEFAULT_SERVER, KEY_ALWAYS_CONFIRM, KEY_LAST_BUNDLE, KEY_LAST_COMMAND, KEY_SCREEN_ID, KEY_SERVER, announce, bundle, changeServer, halt, heartbeat, isHalted, lastLocal, allowedServer, savedId, serverUrl, storageProblem, type Answer, type Heartbeat,
 } from "./api";
 import { clockOffset, forget, keyPair } from "./identity";
@@ -139,7 +139,7 @@ export default function App() {
       if (w) { await forgetOwner(w.next, !!w.keepPublisher); return; }
       AsyncStorage.getItem(KEY_SET_UP).then((v) => setSetUp(v === "1"));
       // Without network at start: the last mini app, right away.
-      lastLocal().then(async (u) => { if (u && (await mayRun(u.hash, ""))) setShown((m) => m || { ...u, round: 0 }); });
+      lastLocal().then(async (u) => { if (u && !isHalted() && (await mayRun(u.hash, "")) && !isHalted()) setShown((m) => m || { ...u, round: 0 }); });
     })();
   }, []);
 
@@ -300,7 +300,7 @@ export default function App() {
         } else if (!b.miniapp) {
           setShown(null);
           // Removed by the account: it must not come back at the next start without network.
-          AsyncStorage.removeItem(KEY_LAST_BUNDLE).catch(() => {});
+          await clearLastBundle(() => alive).catch(() => {});
         } else {
           const hash = b.miniapp.hash;
           if (shownRef.current?.hash !== hash) {
@@ -315,11 +315,11 @@ export default function App() {
             const name = String(b.miniapp.name || "");
             say(text("downloadingApp", { name }));
             let code: string;
-            try { code = await bundle(myId, hash); } catch (e) { say(null); throw e; }
+            try { code = await bundle(myId, hash, () => alive); } catch (e) { say(null); throw e; }
             badBundle = 0;
             miniappError.current = null;
             say(text("startingApp", { name }), 3000);
-            if (alive) setShown({ hash, code, round: 0 });
+            if (alive && !isHalted()) setShown({ hash, code, round: 0 });
           }
         }
       } catch (e: any) {
@@ -1054,6 +1054,7 @@ async function forgetOwner(nextServer?: string | null, keepPublisher = false) {
   try { stopMiniapp?.(); } catch {}
   try { resetMiniapp(); } catch {}
   await new Promise((r) => setTimeout(r, 300));
+  await drainBundleCache();
   try {
     const keep = new Set(nextServer === undefined ? [KEY_SET_UP, KEY_SERVER, KEY_ALWAYS_CONFIRM, KEY_WIPING, KEY_SET_UP_AT, KEY_SET_UP_CLOCK] : [KEY_SET_UP, KEY_ALWAYS_CONFIRM, KEY_WIPING, KEY_SET_UP_AT, KEY_SET_UP_CLOCK]);
     if (keepPublisher) { keep.add("mosaipy.publisher"); keep.add("mosaipy.publisher-seen"); }
